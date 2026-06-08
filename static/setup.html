@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaFlow — الإعداد الأولي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060610;
+      --card: #0e0e1e;
+      --card2: #141428;
+      --border: #1e1e3a;
+      --border-glow: #3a2a7a;
+      --accent: #7b5cf0;
+      --accent2: #e040c8;
+      --accent3: #40e0c8;
+      --text: #eeeeff;
+      --text-muted: #8888bb;
+      --text-dim: #44446a;
+      --success: #40e098;
+      --error: #f05060;
+      --warning: #f0b040;
+      --r: 14px;
+      --r-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* خلفية متحركة */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(123,92,240,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 90%, rgba(224,64,200,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(64,224,200,0.04) 0%, transparent 70%);
+      pointer-events: none;
+      animation: bgPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes bgPulse {
+      from { opacity: 0.6; }
+      to   { opacity: 1; }
+    }
+
+    /* نقاط شبكية */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(123,92,240,0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    .wrapper {
+      width: min(580px, calc(100vw - 32px));
+      position: relative;
+      z-index: 1;
+      padding: 24px 0;
+    }
+
+    /* رأس الصفحة */
+    .hero {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.6s ease both;
+    }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 40px rgba(123,92,240,0.4), 0 0 80px rgba(123,92,240,0.15);
+      animation: logoGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes logoGlow {
+      from { box-shadow: 0 0 30px rgba(123,92,240,0.4), 0 0 60px rgba(123,92,240,0.1); }
+      to   { box-shadow: 0 0 50px rgba(224,64,200,0.5), 0 0 100px rgba(224,64,200,0.15); }
+    }
+    .logo-icon { font-size: 32px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      margin-top: 10px;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* شريط الخطوات */
+    .steps-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 32px;
+      animation: fadeDown 0.6s 0.1s ease both;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .step-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      color: var(--text-dim);
+      transition: all 0.35s ease;
+      background: var(--card);
+    }
+    .step-num.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(123,92,240,0.5);
+    }
+    .step-num.done {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(64,224,152,0.1);
+    }
+    .step-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    .step-label.active { color: var(--text-muted); }
+    .step-connector {
+      width: 40px; height: 2px;
+      background: var(--border);
+      margin: 0 8px;
+      transition: background 0.4s;
+    }
+    .step-connector.done { background: var(--accent); }
+
+    /* البطاقة الرئيسية */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 36px;
+      animation: fadeUp 0.5s 0.15s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    }
+
+    /* الخطوات */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: stepIn 0.35s ease both; }
+    @keyframes stepIn { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+    .step-panel.exit { animation: stepOut 0.2s ease both; }
+    @keyframes stepOut { from{opacity:1} to{opacity:0;transform:translateX(16px)} }
+
+    .step-heading {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+
+    /* حقول الإدخال */
+    .field { margin-bottom: 20px; }
+    .field:last-of-type { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+    }
+    label .required { color: var(--accent2); margin-right: 3px; }
+
+    .input-wrap { position: relative; }
+    input[type=text], input[type=password] {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px 44px 12px 16px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      direction: ltr;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(123,92,240,0.12);
+    }
+    input.valid { border-color: var(--success); }
+    input.invalid { border-color: var(--error); }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .toggle-vis {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 16px;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .toggle-vis:hover { color: var(--text-muted); }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.5;
+      direction: rtl;
+    }
+    .field-hint a { color: var(--accent); text-decoration: none; }
+    .field-hint a:hover { text-decoration: underline; }
+
+    /* تنبيه */
+    .notice {
+      display: flex;
+      gap: 12px;
+      background: rgba(123,92,240,0.06);
+      border: 1px solid rgba(123,92,240,0.2);
+      border-radius: var(--r-sm);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .notice.warn {
+      background: rgba(240,176,64,0.06);
+      border-color: rgba(240,176,64,0.2);
+      color: var(--warning);
+    }
+    .notice.success {
+      background: rgba(64,224,152,0.06);
+      border-color: rgba(64,224,152,0.2);
+      color: var(--success);
+    }
+    .notice-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    /* أزرار */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 32px;
+      align-items: center;
+    }
+    .btn {
+      padding: 13px 28px;
+      border-radius: var(--r-sm);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(123,92,240,0.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(123,92,240,0.45);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-glow); color: var(--text); }
+
+    /* شريط التقدم للحفظ */
+    .save-progress {
+      display: none;
+      margin-top: 20px;
+    }
+    .save-progress.visible { display: block; }
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* صفحة النجاح */
+    .success-panel {
+      text-align: center;
+      padding: 16px 0;
+    }
+    .success-icon-wrap {
+      width: 80px; height: 80px;
+      background: rgba(64,224,152,0.1);
+      border: 2px solid rgba(64,224,152,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn { from{opacity:0;transform:scale(0.3)} to{opacity:1;transform:scale(1)} }
+    .success-title { font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+    .success-sub { color: var(--text-muted); font-size: 14px; line-height: 1.7; margin-bottom: 32px; }
+
+    .config-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 16px 20px;
+      text-align: right;
+      margin-bottom: 28px;
+    }
+    .config-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .config-line:last-child { border-bottom: none; }
+    .config-key { color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+    .config-val { color: var(--accent3); font-family: 'JetBrains Mono', monospace; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to{ transform: rotate(360deg); } }
+
+    /* خط فاصل */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* رسالة خطأ */
+    .error-msg {
+      display: none;
+      background: rgba(240,80,96,0.08);
+      border: 1px solid rgba(240,80,96,0.25);
+      border-radius: var(--r-sm);
+      padding: 12px 16px;
+      font-size: 12.5px;
+      color: var(--error);
+      margin-top: 16px;
+      gap: 8px;
+    }
+    .error-msg.visible { display: flex; align-items: center; }
+
+    /* توليد Token */
+    .generate-token-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(64,224,200,0.08);
+      border: 1px solid rgba(64,224,200,0.2);
+      color: var(--accent3);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      font-family: 'Cairo', sans-serif;
+    }
+    .generate-token-btn:hover { background: rgba(64,224,200,0.14); }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+      .step-label { display: none; }
+      .step-connector { width: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- الهيدر -->
+  <div class="hero">
+    <div class="logo-wrap">
+      <span class="logo-icon">⚡</span>
+    </div>
+    <div class="hero-title">مرحباً بك في <span>InstaFlow</span></div>
+    <div class="hero-sub">سنقوم بإعداد التطبيق في دقيقتين — كل ما تحتاجه هو بيانات Instagram وFacebook</div>
+  </div>
+
+  <!-- شريط الخطوات -->
+  <div class="steps-bar" id="stepsBar">
+    <div class="step-item">
+      <div class="step-num active" id="sn1">1</div>
+      <div class="step-label active" id="sl1">توكن الوصول</div>
+    </div>
+    <div class="step-connector" id="sc1"></div>
+    <div class="step-item">
+      <div class="step-num" id="sn2">2</div>
+      <div class="step-label" id="sl2">معرّفات الحساب</div>
+    </div>
+    <div class="step-connector" id="sc2"></div>
+    <div class="step-item">
+      <div class="step-num" id="sn3">3</div>
+      <div class="step-label" id="sl3">أمان Webhook</div>
+    </div>
+    <div class="step-connector" id="sc3"></div>
+    <div class="step-item">
+      <div class="step-num" id="sn4">4</div>
+      <div class="step-label" id="sl4">جاهز!</div>
+    </div>
+  </div>
+
+  <!-- البطاقة -->
+  <div class="card">
+
+    <!-- الخطوة 1: Access Token -->
+    <div class="step-panel active" id="step1">
+      <div class="step-heading">🔑 توكن الوصول لـ Instagram</div>
+      <div class="step-desc">هذا التوكن يمنح التطبيق صلاحية قراءة التعليقات وإرسال الردود والرسائل الخاصة</div>
+
+      <div class="notice">
+        <span class="notice-icon">ℹ️</span>
+        <div>
+          احصل على التوكن من
+          <a href="https://developers.facebook.com/tools/explorer/" target="_blank" style="color:var(--accent);">Graph API Explorer</a>
+          — اختر تطبيقك، ثم اضغط <strong>"Generate Access Token"</strong>
+          وفعّل صلاحيات: <code style="color:var(--accent3)">instagram_manage_comments, instagram_manage_messages, instagram_basic</code>
+          <br><br>
+          ثم حوّله لتوكن طويل الأمد (صالح 60 يوم) عبر:
+          <code style="color:var(--accent3); direction:ltr; display:block; margin-top:6px; font-size:11px; overflow-x:auto;">/oauth/access_token?grant_type=fb_exchange_token&client_id=APP_ID&client_secret=APP_SECRET&fb_exchange_token=SHORT_TOKEN</code>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="required">*</span> User Access Token</label>
+        <div class="input-wrap">
+          <input type="password" id="f_token" placeholder="EAAxxxxxxxxxxxxxxxxxxxxxxx"
+            oninput="validateField(this, v => v.length > 20)" />
+          <span class="input-icon">🔐</span>
+          <button class="toggle-vis" type="button" onclick="toggleVis('f_token', this)">👁</button>
+        </div>
+        <div class="field-hint">التوكن يبدأ بـ EAA ويكون طويلاً جداً</div>
+      </div>
+
+      <div class="field">
+        <label><span class="required">*</span> Facebook App Secret</label>
+        <div class="input-wrap">
+          <input type="password" id="f_app_secret" placeholder="32 حرف من تطبيق Facebook"
+            oninput="validateField(this, v => v.length >= 16)" />
+          <span class="input-icon">🛡</span>
+          <button class="toggle-vis" type="button" onclick="toggleVis('f_app_secret', this)">👁</button>
+        </div>
+        <div class="field-hint">
+          من Facebook Developer App ← Settings ← Basic ←
+          <strong>App Secret</strong>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goStep(2)">
+          التالي <span>←</span>
+        </button>
+        <a href="https://developers.facebook.com/tools/explorer/" target="_blank" class="generate-token-btn">
+          🔗 فتح Graph API Explorer
+        </a>
+      </div>
+    </div>
+
+    <!-- الخطوة 2: IDs -->
+    <div class="step-panel" id="step2">
+      <div class="step-heading">🆔 معرّفات الحساب</div>
+      <div class="step-desc">نحتاج معرّف صفحة Facebook ومعرّف حساب Instagram Business لإرسال الردود</div>
+
+      <div class="notice">
+        <span class="notice-icon">💡</span>
+        <div>
+          <strong>Page ID:</strong> نفّذ في Graph API Explorer:
+          <code style="color:var(--accent3); direction:ltr; display:block; margin-top:4px;">GET /me/accounts</code>
+          <br>
+          <strong>Instagram Business Account ID:</strong>
+          <code style="color:var(--accent3); direction:ltr; display:block; margin-top:4px;">GET /YOUR_PAGE_ID?fields=instagram_business_account</code>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="required">*</span> Facebook Page ID</label>
+        <div class="input-wrap">
+          <input type="text" id="f_page_id" placeholder="1234567890123456"
+            oninput="validateField(this, v => /^\d{10,}$/.test(v.trim()))" />
+          <span class="input-icon">📄</span>
+        </div>
+        <div class="field-hint">أرقام فقط — معرّف صفحة Facebook المرتبطة بـ Instagram</div>
+      </div>
+
+      <div class="field">
+        <label><span class="required">*</span> Instagram Business Account ID</label>
+        <div class="input-wrap">
+          <input type="text" id="f_ig_id" placeholder="9876543210987654"
+            oninput="validateField(this, v => /^\d{10,}$/.test(v.trim()))" />
+          <span class="input-icon">📸</span>
+        </div>
+        <div class="field-hint">المعرّف الرقمي لحساب Instagram Business</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="goStep(3)">التالي <span>←</span></button>
+        <button class="btn btn-ghost" onclick="goStep(1)"><span>→</span> رجوع</button>
+      </div>
+    </div>
+
+    <!-- الخطوة 3: Webhook -->
+    <div class="step-panel" id="step3">
+      <div class="step-heading">🪝 إعداد Webhook</div>
+      <div class="step-desc">رمز التحقق يُستخدم لتأكيد هوية Facebook عند ربط Webhook بالتطبيق</div>
+
+      <div class="field">
+        <label><span class="required">*</span> Webhook Verify Token</label>
+        <div class="input-wrap">
+          <input type="text" id="f_verify_token" placeholder="اختر كلمة سرية عشوائية"
+            oninput="validateField(this, v => v.trim().length >= 8)" />
+          <span class="input-icon">🔒</span>
+        </div>
+        <div class="field-hint">أدخل أي نص عشوائي (8 أحرف على الأقل). ستستخدمه في Facebook Developer Console عند ربط Webhook.</div>
+      </div>
+
+      <div class="notice warn">
+        <span class="notice-icon">⚠️</span>
+        <div>
+          بعد الحفظ، اذهب إلى Facebook Developer App ← Webhooks ← Instagram
+          وأدخل رابط التطبيق كـ Callback URL:
+          <code id="webhookUrlPreview" style="color:var(--accent3); direction:ltr; display:block; margin-top:6px; font-size:12px; word-break:break-all;"></code>
+          واستخدم نفس الرمز الذي أدخلته هنا كـ Verify Token
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveBtn" onclick="saveAndFinish()">
+          <span id="saveIcon">💾</span>
+          <span id="saveText">حفظ وتشغيل التطبيق</span>
+        </button>
+        <button class="btn btn-ghost" onclick="goStep(2)" id="backBtn3"><span>→</span> رجوع</button>
+      </div>
+
+      <div class="save-progress" id="saveProgress">
+        <div class="progress-label">
+          <span id="progressLabel">جاري الحفظ...</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="error-msg" id="saveError">
+        <span>⚠️</span>
+        <span id="saveErrorText">حدث خطأ أثناء الحفظ</span>
+      </div>
+    </div>
+
+    <!-- الخطوة 4: النجاح -->
+    <div class="step-panel" id="step4">
+      <div class="success-panel">
+        <div class="success-icon-wrap">✅</div>
+        <div class="success-title">تم الإعداد بنجاح! 🎉</div>
+        <div class="success-sub">
+          تم حفظ جميع البيانات وتهيئة التطبيق.<br>
+          يمكنك الآن إنشاء campaigns وبدء الأتمتة.
+        </div>
+
+        <div class="config-preview" id="configPreview"></div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:16px;" onclick="goDashboard()">
+          🚀 الانتقال إلى لوحة التحكم
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /.card -->
+</div><!-- /.wrapper -->
+
+<script>
+let currentStep = 1;
+const TOTAL_STEPS = 3;
+
+// ── تحديث رابط الـ Webhook
+document.getElementById('webhookUrlPreview').textContent = window.location.origin + '/webhook/instagram';
+
+// ── التنقل بين الخطوات
+function goStep(n) {
+  if (n > currentStep && !validateStep(currentStep)) return;
+
+  // تحديث الشريط
+  for (let i = 1; i <= 4; i++) {
+    const num = document.getElementById('sn' + i);
+    const lbl = document.getElementById('sl' + i);
+    if (!num) continue;
+    num.classList.remove('active', 'done');
+    lbl?.classList.remove('active');
+    if (i < n) { num.classList.add('done'); num.textContent = '✓'; }
+    else if (i === n) { num.classList.add('active'); num.textContent = i; lbl?.classList.add('active'); }
+    else { num.textContent = i; }
+  }
+  for (let i = 1; i <= 3; i++) {
+    const conn = document.getElementById('sc' + i);
+    if (conn) conn.classList.toggle('done', i < n);
+  }
+
+  document.getElementById('step' + currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step' + n).classList.add('active');
+}
+
+// ── التحقق من صحة الخطوة
+function validateStep(n) {
+  if (n === 1) {
+    const t = document.getElementById('f_token').value.trim();
+    const s = document.getElementById('f_app_secret').value.trim();
+    if (t.length < 20) { shake('f_token'); return false; }
+    if (s.length < 16) { shake('f_app_secret'); return false; }
+    return true;
+  }
+  if (n === 2) {
+    const p = document.getElementById('f_page_id').value.trim();
+    const ig = document.getElementById('f_ig_id').value.trim();
+    if (!/^\d{10,}$/.test(p)) { shake('f_page_id'); return false; }
+    if (!/^\d{10,}$/.test(ig)) { shake('f_ig_id'); return false; }
+    return true;
+  }
+  if (n === 3) {
+    const v = document.getElementById('f_verify_token').value.trim();
+    if (v.length < 8) { shake('f_verify_token'); return false; }
+    return true;
+  }
+  return true;
+}
+
+function shake(id) {
+  const el = document.getElementById(id);
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = 'shake 0.4s ease';
+  el.classList.add('invalid');
+  setTimeout(() => el.style.animation = '', 500);
+}
+
+// Shake keyframes
+const style = document.createElement('style');
+style.textContent = `@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-5px)}
+  80%{transform:translateX(5px)}
+}`;
+document.head.appendChild(style);
+
+function validateField(input, validator) {
+  const ok = validator(input.value);
+  input.classList.toggle('valid', ok);
+  input.classList.toggle('invalid', !ok && input.value.length > 0);
+}
+
+function toggleVis(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+// ── الحفظ
+async function saveAndFinish() {
+  if (!validateStep(3)) return;
+
+  const btn = document.getElementById('saveBtn');
+  const backBtn = document.getElementById('backBtn3');
+  const progress = document.getElementById('saveProgress');
+  const fill = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  const pct = document.getElementById('progressPct');
+  const errBox = document.getElementById('saveError');
+
+  btn.disabled = true;
+  backBtn.disabled = true;
+  document.getElementById('saveIcon').innerHTML = '<span class="spinner"></span>';
+  document.getElementById('saveText').textContent = 'جاري الحفظ...';
+  progress.classList.add('visible');
+  errBox.classList.remove('visible');
+
+  // رسوم متحركة للتقدم
+  const steps = [
+    [20, 'التحقق من البيانات...'],
+    [50, 'كتابة ملف الإعداد...'],
+    [75, 'تهيئة قاعدة البيانات...'],
+    [90, 'إعادة تشغيل التطبيق...'],
+  ];
+
+  let si = 0;
+  const progressTimer = setInterval(() => {
+    if (si < steps.length) {
+      fill.style.width = steps[si][0] + '%';
+      label.textContent = steps[si][1];
+      pct.textContent = steps[si][0] + '%';
+      si++;
+    }
+  }, 400);
+
+  try {
+    const payload = {
+      access_token: document.getElementById('f_token').value.trim(),
+      app_secret: document.getElementById('f_app_secret').value.trim(),
+      page_id: document.getElementById('f_page_id').value.trim(),
+      instagram_account_id: document.getElementById('f_ig_id').value.trim(),
+      verify_token: document.getElementById('f_verify_token').value.trim(),
+    };
+
+    const res = await fetch('/api/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    clearInterval(progressTimer);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'فشل الحفظ');
+    }
+
+    fill.style.width = '100%';
+    label.textContent = 'اكتمل الإعداد!';
+    pct.textContent = '100%';
+
+    await new Promise(r => setTimeout(r, 600));
+
+    // عرض ملخص
+    document.getElementById('configPreview').innerHTML = `
+      <div class="config-line">
+        <span class="config-key">ACCESS_TOKEN</span>
+        <span class="config-val">${payload.access_token.substring(0,12)}•••</span>
+      </div>
+      <div class="config-line">
+        <span class="config-key">PAGE_ID</span>
+        <span class="config-val">${payload.page_id}</span>
+      </div>
+      <div class="config-line">
+        <span class="config-key">IG_ACCOUNT_ID</span>
+        <span class="config-val">${payload.instagram_account_id}</span>
+      </div>
+      <div class="config-line">
+        <span class="config-key">VERIFY_TOKEN</span>
+        <span class="config-val">${payload.verify_token.substring(0,4)}•••</span>
+      </div>
+    `;
+
+    goStep(4);
+
+  } catch (e) {
+    clearInterval(progressTimer);
+    progress.classList.remove('visible');
+    btn.disabled = false;
+    backBtn.disabled = false;
+    document.getElementById('saveIcon').textContent = '💾';
+    document.getElementById('saveText').textContent = 'حفظ وتشغيل التطبيق';
+    document.getElementById('saveErrorText').textContent = e.message;
+    errBox.classList.add('visible');
+  }
+}
+
+function goDashboard() {
+  window.location.href = '/dashboard';
+}
+</script>
+</body>
+</html>
